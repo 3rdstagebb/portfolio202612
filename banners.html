@@ -66,13 +66,26 @@
           <p>【和風・グルメ】1080×1080px<br>縦書きと和配色でシズル感を表現したSNS投稿。</p>
         </div>
 
-        <!-- 8. 温泉旅館 (No.21) -->
+        
+
+　　　　 <!-- 8. 温泉旅館 (No.21) -->
         <div class="work-item">
-          <div class="img-placeholder">制作中 (No.21)</div>
-          <h3>⑧ 温泉旅館 露天風呂付き客室 早割プラン</h3>
-          <p>【旅行・高級感】1200×628px<br>余白と明朝体を活かしたしっとり大人向け広告。</p>
+            <img
+             src="images/banner-21-1200x628.jpg"
+             data-wide="images/banner-21-1200x628.jpg"
+             data-square=""
+             data-tall=""
+             alt="湯ノ沢温泉 紫雲閣 露天風呂付き客室 早割プラン"
+            >
+           <h3>⑧ 温泉旅館 露天風呂付き客室 早割プラン</h3>
+          <p>【旅行・高級感】3サイズ展開<br>余白と明朝体を活かしたしっとり大人向け広告。</p>
         </div>
 
+
+
+
+
+        
         <!-- 9. 家計簿アプリ (No.26) -->
         <div class="work-item">
           <div class="img-placeholder">制作中 (No.26)</div>
@@ -95,5 +108,127 @@
   <footer>
     <p>&copy; 2026 My Portfolio</p>
   </footer>
+
+<!-- 拡大表示モーダル（3サイズ切替＋100%表示） -->
+<div id="lightboxModal" class="lightbox-modal" aria-hidden="true">
+  <div class="lightbox-toolbar">
+    <button type="button" id="fitSizeBtn" class="lightbox-btn is-active">画面に合わせる</button>
+    <button type="button" id="actualSizeBtn" class="lightbox-btn">100%表示</button>
+    <button type="button" id="closeLightboxBtn" class="lightbox-btn">閉じる ✕</button>
+  </div>
+
+  <div class="lightbox-size-bar" id="sizeTabs">
+    <button type="button" class="size-tab-btn" data-size-key="wide">① 横長 (1200×628)</button>
+    <button type="button" class="size-tab-btn" data-size-key="square">② 正方形 (1080×1080)</button>
+    <button type="button" class="size-tab-btn" data-size-key="tall">③ 縦長 (1080×1920)</button>
+  </div>
+
+  <p id="lightboxStatus" class="lightbox-status" style="display: none;"></p>
+  <img id="lightboxImg" class="lightbox-img" src="" alt="">
+</div>
+
+<script>
+  const modal = document.getElementById('lightboxModal');
+  const modalImg = document.getElementById('lightboxImg');
+  const statusText = document.getElementById('lightboxStatus');
+  const fitBtn = document.getElementById('fitSizeBtn');
+  const actualBtn = document.getElementById('actualSizeBtn');
+  const closeBtn = document.getElementById('closeLightboxBtn');
+  const tabButtons = document.querySelectorAll('.size-tab-btn');
+
+  let currentSizes = { wide: '', square: '', tall: '' };
+  let currentTitle = '';
+
+  function setActualSize(isActual) {
+    modal.classList.toggle('is-actual-size', isActual);
+    actualBtn.classList.toggle('is-active', isActual);
+    fitBtn.classList.toggle('is-active', !isActual);
+  }
+
+  function selectSize(key) {
+    const src = currentSizes[key];
+
+    tabButtons.forEach((btn) => {
+      const btnKey = btn.dataset.sizeKey;
+      const hasSrc = Boolean(currentSizes[btnKey]);
+      btn.disabled = !hasSrc;
+      btn.classList.toggle('is-active', btnKey === key && hasSrc);
+
+      const baseLabel = btn.dataset.baseLabel || btn.textContent.replace('（準備中）', '');
+      btn.dataset.baseLabel = baseLabel;
+      btn.textContent = hasSrc ? baseLabel : `${baseLabel}（準備中）`;
+    });
+
+    setActualSize(false);
+
+    if (src) {
+      statusText.style.display = 'none';
+      modalImg.style.display = 'block';
+      modalImg.src = src;
+      modalImg.alt = `${currentTitle} - ${key}`;
+    } else {
+      modalImg.style.display = 'none';
+      modalImg.src = '';
+      statusText.style.display = 'block';
+      statusText.textContent = 'このサイズは現在制作準備中です。';
+    }
+  }
+
+  function openLightboxFromImg(imgEl) {
+    currentSizes = {
+      wide: imgEl.dataset.wide || imgEl.getAttribute('src') || '',
+      square: imgEl.dataset.square || '',
+      tall: imgEl.dataset.tall || ''
+    };
+    const cardTitle = imgEl.closest('.work-item')?.querySelector('h3')?.textContent || 'バナー';
+    currentTitle = cardTitle;
+
+    // 最初に設定されているサイズ（なければ存在するサイズ）を選ぶ
+    const initialKey = currentSizes.wide
+      ? 'wide'
+      : currentSizes.square
+      ? 'square'
+      : 'tall';
+
+    selectSize(initialKey);
+    modal.classList.add('is-open');
+    modal.setAttribute('aria-hidden', 'false');
+  }
+
+  function closeLightbox() {
+    modal.classList.remove('is-open', 'is-actual-size');
+    modal.setAttribute('aria-hidden', 'true');
+    modalImg.src = '';
+    statusText.style.display = 'none';
+  }
+
+  document.querySelectorAll('.work-item img').forEach((img) => {
+    img.addEventListener('click', () => openLightboxFromImg(img));
+  });
+
+  tabButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (!btn.disabled) selectSize(btn.dataset.sizeKey);
+    });
+  });
+
+  fitBtn.addEventListener('click', () => setActualSize(false));
+  actualBtn.addEventListener('click', () => setActualSize(true));
+  modalImg.addEventListener('click', () => {
+    setActualSize(!modal.classList.contains('is-actual-size'));
+  });
+  closeBtn.addEventListener('click', closeLightbox);
+
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) closeLightbox();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal.classList.contains('is-open')) {
+      closeLightbox();
+    }
+  });
+</script>
+  
 </body>
 </html>
